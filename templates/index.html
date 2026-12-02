@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}Cafes Near You{% endblock %}
+{% block body_class %}page-home{% endblock %}
+{% block nav_class %}navbar--transparent{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero__overlay"></div>
+
+  <div class="hero__content">
+    <h1 class="hero__title">
+      <span class="hero__line-top">Cafes</span>
+      <span class="hero__line-bottom">Near you</span>
+    </h1>
+
+    <a href="{{ url_for('cafes') }}" class="btn-outline-pill">Explore Cafes</a>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Cafes Near You{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/coffee.png') }}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+
+  <header class="navbar {% block nav_class %}navbar--solid{% endblock %}">
+    <div class="navbar__left">
+      <a href="{{ url_for('home') }}" class="brand" aria-label="Home">
+        <svg class="brand__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M17 8h1a4 4 0 0 1 0 8h-1"/>
+          <path d="M3 8h14v7a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8z"/>
+          <line x1="6" y1="2" x2="6" y2="4"/>
+          <line x1="10" y1="2" x2="10" y2="4"/>
+          <line x1="14" y1="2" x2="14" y2="4"/>
+        </svg>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="{{ url_for('cafes') }}">All Cafes</a>
+        <a href="{{ url_for('add_cafe') }}">Add Cafe</a>
+        <a href="mailto:juzochukwu003@gmail.com">GET IN TOUCH</a>
+      </nav>
+    </div>
+
+    <form class="nav-search" action="{{ url_for('cafes') }}" method="GET" role="search">
+      <input
+        type="search"
+        name="loc"
+        class="nav-search__input"
+        placeholder="Search location..."
+        value="{{ search_location or '' }}"
+        aria-label="Search cafes by location"
+      >
+      <button type="submit" class="nav-search__btn" aria-label="Search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="7"/>
+          <line x1="20" y1="20" x2="16.2" y2="16.2"/>
+        </svg>
+      </button>
+    </form>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-stack">
+        {% for category, message in messages %}
+          <div class="flash flash--{{ category }}" role="alert">
+            <span class="flash__text">{{ message }}</span>
+            <button
+              type="button"
+              class="flash__close"
+              aria-label="Dismiss message"
+            >&times;</button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+
+  <script>
+    document.querySelectorAll(".flash__close").forEach((button) => {
+      button.addEventListener("click", () => {
+        button.closest(".flash")?.remove();
+      });
+    });
+  </script>
+</body>
+</html>

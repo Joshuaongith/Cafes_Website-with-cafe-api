@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}{{ cafe.name }} — Cafes Near You{% endblock %}
+
+{% block content %}
+<section class="detail-hero">
+  <img class="detail-hero__img" src="{{ cafe.img_url }}" alt="{{ cafe.name }}">
+  <div class="detail-hero__scrim"></div>
+
+  <a
+    class="detail-hero__map-btn"
+    href="{{ cafe.map_url }}"
+    target="_blank"
+    rel="noopener noreferrer"
+  >
+    Open in Maps ↗
+  </a>
+
+  <div class="detail-hero__info">
+    <div class="detail-hero__badges">
+      {% if cafe.coffee_price %}
+        <span class="price-badge price-badge--hero">{{ cafe.coffee_price }}</span>
+      {% else %}
+        <span class="price-badge price-badge--muted">Price unlisted</span>
+      {% endif %}
+      <span class="seat-badge">{{ cafe.seats }} seats</span>
+    </div>
+    <h1 class="detail-hero__title">{{ cafe.name }}</h1>
+  </div>
+</section>
+
+<section class="detail-body">
+  <div class="detail-col">
+    <h2 class="detail-col__heading">LOCATION &amp; DETAILS</h2>
+    <p class="detail-location">{{ cafe.location }}</p>
+    <p class="detail-note">Seating capacity: {{ cafe.seats }}</p>
+    <p class="detail-note">
+      Coffee price: {{ cafe.coffee_price if cafe.coffee_price else "Not listed" }}
+    </p>
+
+    <div class="detail-actions">
+      <a class="btn-secondary" href="{{ url_for('cafes') }}">← Back to Cafes</a>
+      <a
+        class="btn-primary"
+        href="{{ cafe.map_url }}"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Get Directions
+      </a>
+      <a
+        class="btn-danger"
+        href="{{ url_for('delete_cafe', cafe_id=cafe.id) }}"
+      >
+        Delete Cafe
+      </a>
+    </div>
+  </div>
+
+  <div class="detail-col">
+    <h2 class="detail-col__heading">AMENITIES</h2>
+    <ul class="amenity-list">
+      <li class="amenity-item {{ 'amenity-item--yes' if cafe.has_wifi else 'amenity-item--no' }}">
+        <span>Wi-Fi</span>
+        <strong>{{ "Available" if cafe.has_wifi else "Not available" }}</strong>
+      </li>
+      <li class="amenity-item {{ 'amenity-item--yes' if cafe.has_sockets else 'amenity-item--no' }}">
+        <span>Power Sockets</span>
+        <strong>{{ "Available" if cafe.has_sockets else "Not available" }}</strong>
+      </li>
+      <li class="amenity-item {{ 'amenity-item--yes' if cafe.has_toilet else 'amenity-item--no' }}">
+        <span>Toilets</span>
+        <strong>{{ "Available" if cafe.has_toilet else "Not available" }}</strong>
+      </li>
+      <li class="amenity-item {{ 'amenity-item--yes' if cafe.can_take_calls else 'amenity-item--no' }}">
+        <span>Can Take Calls</span>
+        <strong>{{ "Yes" if cafe.can_take_calls else "No" }}</strong>
+      </li>
+    </ul>
+  </div>
+</section>
+{% endblock %}

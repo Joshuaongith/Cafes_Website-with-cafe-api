@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Add Cafe | Cafes Near You{% endblock %}
+
+{% block content %}
+<section class="form-page">
+  <h1 class="form-page__title">ADD A CAFE</h1>
+  <p class="form-page__subtitle">
+    Share a work-friendly spot. Leave the coffee price blank or 0 if you are unsure.
+  </p>
+
+  <form method="POST" action="{{ url_for('add_cafe') }}" class="cafe-form">
+    {{ form.hidden_tag() }}
+
+    <div class="form-field">
+      {{ form.name.label }}
+      {{ form.name(placeholder="e.g. Timberyard") }}
+      {% for err in form.name.errors %}<span class="field-error">{{ err }}</span>{% endfor %}
+    </div>
+
+    <div class="form-field">
+      {{ form.location.label }}
+      {{ form.location(placeholder="e.g. Peckham") }}
+      {% for err in form.location.errors %}<span class="field-error">{{ err }}</span>{% endfor %}
+    </div>
+
+    <div class="form-field">
+      {{ form.map_url.label }}
+      {{ form.map_url(placeholder="https://goo.gl/maps/...") }}
+      {% for err in form.map_url.errors %}<span class="field-error">{{ err }}</span>{% endfor %}
+    </div>
+
+    <div class="form-field">
+      {{ form.img_url.label }}
+      {{ form.img_url(placeholder="https://...") }}
+      {% for err in form.img_url.errors %}<span class="field-error">{{ err }}</span>{% endfor %}
+    </div>
+
+    <div class="form-row">
+      <div class="form-field">
+        {{ form.seats.label }}
+        {{ form.seats(placeholder="e.g. 20-30 or 50+") }}
+        {% for err in form.seats.errors %}<span class="field-error">{{ err }}</span>{% endfor %}
+      </div>
+
+      <div class="form-field">
+        {{ form.coffee_price.label }}
+        <div class="input-group">
+          <span class="input-group__prefix">£</span>
+          {{ form.coffee_price(type="number", step="0.01", min="0", placeholder="2.50") }}
+        </div>
+        {% for err in form.coffee_price.errors %}<span class="field-error">{{ err }}</span>{% endfor %}
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-field">
+        {{ form.has_wifi.label }}
+        {{ form.has_wifi() }}
+      </div>
+      <div class="form-field">
+        {{ form.has_sockets.label }}
+        {{ form.has_sockets() }}
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-field">
+        {{ form.has_toilet.label }}
+        {{ form.has_toilet() }}
+      </div>
+      <div class="form-field">
+        {{ form.can_take_calls.label }}
+        {{ form.can_take_calls() }}
+      </div>
+    </div>
+
+    <div class="form-actions">
+      {{ form.submit(class="btn-primary") }}
+      <a href="{{ url_for('cafes') }}" class="btn-secondary">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

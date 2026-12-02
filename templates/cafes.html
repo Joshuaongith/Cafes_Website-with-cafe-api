@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block title %}{{ search_location or "All Cafes" }} | Cafes Near You{% endblock %}
+
+{% macro render_cafe_card(cafe) %}
+  <article class="cafe-card">
+    <a href="{{ url_for('cafe_detail', cafe_id=cafe.id) }}" class="cafe-card__img-link">
+      <img src="{{ cafe.img_url }}" alt="{{ cafe.name }}" class="cafe-card__img" loading="lazy">
+    </a>
+
+    <div class="cafe-card__body">
+      <h3 class="cafe-card__title">
+        <a href="{{ url_for('cafe_detail', cafe_id=cafe.id) }}">{{ cafe.name }}</a>
+      </h3>
+
+      <p class="cafe-card__meta">
+        <span>&#128205; {{ cafe.location }}</span>
+        <span>&#129681; {{ cafe.seats }} seats</span>
+      </p>
+
+      <div class="cafe-card__tags">
+        {% if cafe.has_wifi %}<span class="tag">Wi-Fi</span>{% endif %}
+        {% if cafe.has_sockets %}<span class="tag">Sockets</span>{% endif %}
+        {% if cafe.has_toilet %}<span class="tag">Toilet</span>{% endif %}
+        {% if cafe.can_take_calls %}<span class="tag">Calls</span>{% endif %}
+      </div>
+    </div>
+
+    <div class="cafe-card__aside">
+      {% if cafe.coffee_price %}
+        <span class="price-badge">{{ cafe.coffee_price }}</span>
+      {% else %}
+        <span class="price-badge price-badge--muted">Unlisted</span>
+      {% endif %}
+    </div>
+  </article>
+{% endmacro %}
+
+{% block content %}
+<div class="directory">
+
+  <aside class="sidebar">
+    <h2 class="sidebar__heading">FILTERS</h2>
+
+    <form action="{{ url_for('cafes') }}" method="GET" class="filter-form">
+      <div class="filter-group">
+        <label for="filter-loc" class="filter-group__label">LOCATION</label>
+        <input
+          type="text"
+          id="filter-loc"
+          name="loc"
+          class="filter-input"
+          placeholder="e.g. Peckham"
+          value="{{ search_location or '' }}"
+        >
+      </div>
+
+      <div class="filter-group">
+        <label for="filter-sort" class="filter-group__label">SORT BY PRICE</label>
+        <select id="filter-sort" name="sort" class="filter-select">
+          <option value="" {% if not filters.sort %}selected{% endif %}>Default</option>
+          <option value="price_asc" {% if filters.sort == 'price_asc' %}selected{% endif %}>Lowest to Highest</option>
+          <option value="price_desc" {% if filters.sort == 'price_desc' %}selected{% endif %}>Highest to Lowest</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <span class="filter-group__label">AMENITIES</span>
+        <div class="filter-grid">
+          <label class="filter-tile">
+            <input type="checkbox" name="has_wifi" value="1" {% if filters.has_wifi %}checked{% endif %}>
+            <span class="filter-tile__box">Wi-Fi</span>
+          </label>
+
+          <label class="filter-tile">
+            <input type="checkbox" name="has_sockets" value="1" {% if filters.has_sockets %}checked{% endif %}>
+            <span class="filter-tile__box">Sockets</span>
+          </label>
+
+          <label class="filter-tile">
+            <input type="checkbox" name="has_toilet" value="1" {% if filters.has_toilet %}checked{% endif %}>
+            <span class="filter-tile__box">Toilet</span>
+          </label>
+
+          <label class="filter-tile">
+            <input type="checkbox" name="can_take_calls" value="1" {% if filters.can_take_calls %}checked{% endif %}>
+            <span class="filter-tile__box">Calls</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="filter-actions">
+        <button type="submit" class="btn-primary">Apply Filters</button>
+        <a href="{{ url_for('cafes') }}" class="btn-link">Clear all</a>
+      </div>
+    </form>
+  </aside>
+
+  <section class="results">
+    <header class="results__header">
+      <h1 class="results__title">{{ (search_location or "All Cafes") | upper }}</h1>
+      <p class="results__subtitle">
+        Work and study-friendly cafes with reliable Wi-Fi, power sockets, and good coffee.
+      </p>
+    </header>
+
+    {% if search_notice %}
+      <div class="search-notice" role="status">{{ search_notice }}</div>
+    {% endif %}
+
+
+    {% if error_message %}
+      <div class="empty-state">
+        <p>{{ error_message }}</p>
+        <a href="{{ url_for('cafes') }}" class="btn-primary">View All Cafes</a>
+      </div>
+    {% elif not priced_cafes and not unpriced_cafes %}
+      <div class="empty-state">
+        <p>No cafes matched your current filters.</p>
+        <a href="{{ url_for('cafes') }}" class="btn-primary">Reset Filters</a>
+      </div>
+    {% else %}
+      <h2 class="results__count">
+        {{ priced_cafes | length + unpriced_cafes | length }} WORK-FRIENDLY PLACES
+      </h2>
+
+      {% if priced_cafes %}
+        <div class="cafe-list">
+          {% for cafe in priced_cafes %}
+            {{ render_cafe_card(cafe) }}
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% if unpriced_cafes %}
+        <h2 class="results__section-heading">PRICE UNLISTED ({{ unpriced_cafes | length }})</h2>
+        <div class="cafe-list">
+          {% for cafe in unpriced_cafes %}
+            {{ render_cafe_card(cafe) }}
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endif %}
+  </section>
+
+</div>
+{% endblock %}

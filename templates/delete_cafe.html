@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Delete {{ cafe.name }} — Cafes Near You{% endblock %}
+
+{% block content %}
+<main class="form-page">
+  <h1 class="form-page__title">DELETE CAFE</h1>
+  <p class="form-page__subtitle">
+    Enter the API key to permanently remove <strong>{{ cafe.name }}</strong> ({{ cafe.location }}).
+  </p>
+
+  <form
+    class="cafe-form"
+    method="POST"
+    action="{{ url_for('delete_cafe', cafe_id=cafe.id) }}"
+  >
+    {{ form.hidden_tag() }}
+
+    <div class="form-field">
+      {{ form.api_key.label }}
+      {{ form.api_key(placeholder="Enter API key", autocomplete="off") }}
+      {% for error in form.api_key.errors %}
+        <span class="field-error">{{ error }}</span>
+      {% endfor %}
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn-danger">Confirm Delete</button>
+      <a class="btn-secondary" href="{{ url_for('cafe_detail', cafe_id=cafe.id) }}">
+        Cancel
+      </a>
+    </div>
+  </form>
+</main>
+{% endblock %}
